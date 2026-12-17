@@ -1,0 +1,8 @@
+numpy
+scipy
+tifffile
+matplotlib
+pandas
+pillow
+# only for .blo, .mib, .dm3, .dm4, .h5, .hspy: rosettasciio
+# only for CIF checks with elements other than H, C, N, O: gemmi

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+python_path.txt
+_pack/
+*.tif
+*.tiff
+*.mrc
