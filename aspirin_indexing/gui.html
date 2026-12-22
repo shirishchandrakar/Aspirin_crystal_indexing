@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aspirin crystal indexing</title>
+<style>
+:root{--bg:#f3f5f6;--card:#fff;--ink:#17212b;--soft:#586673;--line:#d5dce1;--blue:#1b5e9e;--good:#14734a;--warn:#96580a;--bad:#b02a2a;--spot:#d2480f;--c2:#7a3fa8}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid #aeb9c2;border-radius:5px;padding:5px 11px;cursor:pointer}button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}button.main:hover:not(:disabled){background:#134a7e;color:#fff}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button{appearance:none;margin:0}
+input[type=text],input[type=number],select{border:1px solid #aeb9c2;border-radius:5px;padding:5px 7px;background:#fff;width:100%;min-width:0}
+header{display:flex;align-items:center;gap:22px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line);height:46px;flex:none}
+header b{font-size:16px}header nav{display:flex;gap:4px;height:100%}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;height:100%;padding:0 12px;background:none}nav button[aria-selected=true]{border-color:var(--blue);color:var(--blue);font-weight:600}
+main{flex:1;min-height:0}[hidden]{display:none!important}
+#one{display:grid;grid-template-columns:290px minmax(340px,1fr) 372px;height:100%}
+#one>section{min-height:0;display:flex;flex-direction:column;overflow:hidden}#left,#right{background:var(--card)}#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line)}
+.pad{padding:12px 14px}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.soft{color:var(--soft)}.small{font-size:12.5px}label.row{flex-wrap:nowrap;align-items:flex-start}label.row input{margin:3px 0 0;flex:none}
+label.f{display:block;margin:0 0 8px}label.f span{display:block;font-size:12.5px;color:var(--soft);margin-bottom:2px}
+#list{flex:1;overflow:auto;border-top:1px solid var(--line);margin:0;padding:0;list-style:none}
+#list li{border-bottom:1px solid #edf0f2}#list button{all:unset;box-sizing:border-box;width:100%;padding:7px 14px;cursor:pointer;display:block}#list button:hover{background:#f0f5fa}#list button[aria-current=true]{background:#e1edf8}#list button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+#list .n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12.5px;color:var(--soft)}.tag.ok{color:var(--good)}.tag.mid{color:var(--warn)}.tag.no{color:var(--soft)}.tag.err{color:var(--bad)}
+#stage{flex:1;position:relative;overflow:hidden;background:#e4e8eb;min-height:0}#cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}#cv.pick{cursor:crosshair}
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--soft);pointer-events:none}
+#bar{background:var(--card);border-bottom:1px solid var(--line);padding:7px 12px;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}#bar label{display:flex;gap:5px;align-items:center;white-space:nowrap}
+.key{width:11px;height:11px;border-radius:50%;border:2px solid;flex:none}.key.sq{border-radius:0}
+#tip{position:absolute;pointer-events:none;background:#17212b;color:#fff;padding:4px 8px;border-radius:4px;font-size:12.5px;white-space:pre}
+#right .scroll{overflow:auto;flex:1}
+.verdict{border-radius:6px;padding:10px 12px;margin-bottom:12px;background:#eef1f3}.verdict b{font-size:15.5px;display:block}.verdict.ok{background:#e3f3ea}.verdict.ok b{color:var(--good)}.verdict.mid{background:#fbf0de}.verdict.mid b{color:var(--warn)}.verdict.err{background:#fae6e6}.verdict.err b{color:var(--bad)}
+h3{font-size:14px;margin:16px 0 6px}dl{display:grid;grid-template-columns:auto auto;gap:4px 12px;margin:0}dt{color:var(--soft)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}th{position:sticky;top:0;background:var(--card);font-weight:600;border-bottom:1px solid var(--line)}th,td{text-align:right;padding:3px 7px}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.on{background:#e1edf8}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button[aria-pressed=true]{background:#e1edf8;border-color:var(--blue);color:var(--blue)}
+details{border-top:1px solid var(--line)}summary{padding:8px 14px;cursor:pointer}details .pad{padding-top:0}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+#msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--bad);color:#fff;padding:9px 15px;border-radius:6px;max-width:80vw;z-index:9}
+#all{height:100%;overflow:auto;padding:20px}#all .in{max-width:1060px;margin:0 auto;display:grid;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:16px 18px}.card h2{font-size:17px;margin:0 0 10px}
+.pathrow,label.f span.pathrow{display:grid;margin:0;font-size:14px;grid-template-columns:1fr auto;gap:7px}pre{background:#17212b;color:#dfe7ed;padding:10px 12px;border-radius:6px;margin:10px 0 0;max-height:260px;overflow:auto;font:12.5px/1.5 Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.checks{list-style:none;padding:0;margin:8px 0}.checks li{padding:6px 0;border-top:1px solid #edf0f2;display:grid;grid-template-columns:52px 1fr;gap:2px 8px}.checks .p{color:var(--good);font-weight:600}.checks .x{color:var(--bad);font-weight:600}.checks small{grid-column:2;color:var(--soft);font-size:12.5px}
+#pics img{width:100%;border:1px solid var(--line);border-radius:5px;margin-top:10px;display:block}
+body.drop #stage::after{content:"Drop images here";position:absolute;inset:12px;border:3px dashed var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--blue);background:#ffffffc9}
+@media(max-width:1020px){#one{grid-template-columns:230px minmax(0,1fr);grid-template-rows:minmax(420px,62vh) auto;height:auto}#left{grid-row:1/3}#right{grid-column:2;border-left:0;border-top:1px solid var(--line)}main{overflow:auto}}
+@media(max-width:680px){#one{display:block}#stage{height:70vw;flex:none}header{gap:10px}}
+</style></head><body>
+<header><b>Aspirin crystal indexing</b><nav role="tablist"><button role="tab" id="t1" aria-selected="true" aria-controls="one">New frames</button><button role="tab" id="t2" aria-selected="false" aria-controls="all">Whole data set</button></nav><span class="soft small" id="busy" aria-live="polite"></span></header>
+<main>
+<div id="one" role="tabpanel" aria-labelledby="t1">
+ <section id="left">
+  <div class="pad"><div class="row"><button id="files" class="main">Open images</button><button id="folder">Open folder</button></div>
+   <input type="file" id="up" multiple hidden accept=".tif,.tiff,.npy,.mrc,.blo,.mib,.h5,.hspy,.dm3,.dm4,.png,.jpg,.jpeg">
+   <form id="pform" class="pathrow" style="margin-top:8px"><input type="text" id="path" aria-label="Path of an image or folder" placeholder="or paste a path"><button>Add</button></form>
+   <label class="f" style="margin:12px 0 0"><span>Calibration</span><select id="cal"></select></label><div class="soft small" id="calnote"></div></div>
+  <details id="set"><summary>Cell and settings</summary><div class="pad">
+   <div class="six" id="cell"></div>
+   <div class="two" style="margin-top:8px"><label class="f"><span>Pixel size (1/Å)</span><input type="number" id="scale" step="any"></label><label class="f"><span>Voltage (kV)</span><input type="number" id="kv" step="any"></label>
+   <label class="f"><span>Precession (°)</span><input type="number" id="precession" step="any"></label><label class="f"><span>Peak threshold</span><input type="number" id="snr" step="any"></label></div>
+   <label class="row"><input type="checkbox" id="plain">No distortion correction (other microscope)</label>
+   <div class="row" style="margin-top:8px"><button id="reset">Back to calibration values</button><button id="addcal">Load calibration…</button></div></div></details>
+  <div class="pad row" style="border-top:1px solid var(--line)"><button class="main" id="go">Index all</button><button id="go1">Index this one</button><label class="row small"><input type="checkbox" id="auto" checked>Index images as soon as they are opened</label><label class="row small"><input type="checkbox" id="decoys" checked>Test against invented cells</label></div>
+  <ul id="list" aria-label="Images"></ul>
+  <div class="pad row small" style="border-top:1px solid var(--line)"><span id="count" class="soft" style="flex:1"></span><button id="clear">Clear list</button></div>
+ </section>
+ <section>
+  <div id="bar"><label><input type="checkbox" id="sFound" checked><i class="key sq" style="border-color:#6b7883"></i>found</label><label>noise filter<select id="nz" title="Which candidates count as spots. Off shows all, also chance clumps of electrons. Indexing does not change." style="width:auto"><option value="0">off</option><option value="1" selected>normal</option><option value="2">strict</option></select></label><label><input type="checkbox" id="sIdx" checked><i class="key" style="border-color:var(--spot)"></i>indexed</label><label><input type="checkbox" id="sPred"><i class="key" style="border-color:var(--blue)"></i>predicted</label><label><input type="checkbox" id="sHkl">h k l</label><label>Contrast<input type="range" id="con" min="30" max="300" value="100" style="width:90px"></label><button id="fit">Fit</button><button id="beam" aria-pressed="false">Set beam centre</button></div>
+  <div id="stage"><canvas id="cv" aria-label="Diffraction image"></canvas><div id="empty">Open images, or drop them here.<br>TIFF, MRC, NPY and PNG, single images or stacks.<br>BLO, MIB, DM and HDF5 with rosettasciio installed.</div><div id="tip" hidden></div></div>
+ </section>
+ <section id="right"><div class="scroll pad" id="res"><p class="soft">The result of the selected image appears here.</p></div>
+  <div class="pad" style="border-top:1px solid var(--line)"><div class="small soft" style="margin-bottom:6px">Save the results of all indexed images (CSV)</div><div class="row"><button data-save="frames">Summary</button><button data-save="spots">Indexed spots</button><button data-save="reflections">Intensities</button></div></div></section>
+</div>
+<div id="all" role="tabpanel" aria-labelledby="t2" hidden><div class="in">
+ <div class="card"><h2>Process a whole data set</h2><p class="soft" style="margin-top:0">Sorts the frames, calibrates the detector, indexes, decides a or c, and merges. The result then appears as a calibration for new frames.</p>
+  <label class="f"><span>Folder with the raw frames, or a stack</span><span class="pathrow"><input type="text" id="raw"><button data-pick="raw" type="button">Browse</button></span></label>
+  <label class="f"><span>Result folder</span><span class="pathrow"><input type="text" id="out"><button data-pick="out" type="button">Browse</button></span></label>
+  <p class="small soft" id="uses"></p>
+  <div class="row"><label class="row"><input type="checkbox" id="copy" checked>Copy frames into good, amorphous and background folders</label><label class="row"><input type="checkbox" id="geom">Spot positions only, no intensity comparison</label></div>
+  <div class="row" style="margin-top:12px"><button class="main" id="run">Start</button><button id="stop" disabled>Stop</button><span id="rstate" class="soft" aria-live="polite"></span></div><pre id="log" hidden></pre></div>
+ <div class="card" id="rsum" hidden></div><div class="card" id="pics" hidden><h2>Pictures</h2></div>
+</div></div></main><div id="msg" role="alert" hidden></div>
+<script>
+const T=new URLSearchParams(location.search).get('t')||'',$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={items:[],cals:[],v:0},by=new Map,rows=new Map,pics=new Map,sel=null,R=null,img=null,view={s:1,x:0,y:0},hot=null,crys=0,tab='h',centers={},picking=false,calPath=null,tshow,runShown='';
+const NAME={ok:'Indexed',undecided:'a or c undecided',unconfirmed:'Not confirmed',no_fit:'No fit to the cell',no_spots:'No diffraction',amorphous:'Amorphous',too_few:'Too few spots',error:'Could not process'};
+const KIND={ok:'ok',undecided:'mid',unconfirmed:'mid',error:'err'};
+function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(tshow);tshow=setTimeout(()=>$('msg').hidden=true,6500)}
+async function api(p,body){let r;try{r=await fetch(p,{method:body===undefined?'GET':'POST',headers:{'X-Token':T},body:body===undefined?undefined:body instanceof Blob?body:JSON.stringify(body)})}catch(e){throw Error('The program is not running any more. Start it again.')}
+ const j=await r.json();if(!r.ok)throw Error(j.error||r.status);return j}
+const tryit=f=>async(...a)=>{try{return await f(...a)}catch(e){say(e.message)}};
+// ---- state
+async function refresh(wait){const n=await api('/api/state?v='+(wait?S.v:0));if(!wait)by.clear();if(wait&&n.v<S.v)return;S.v=n.v;S.run=n.run;S.cwd=n.cwd;
+ for(const i of n.items)by.set(i.id,i);const here=new Set(n.ids);for(const k of by.keys())if(!here.has(k))by.delete(k);S.items=n.ids.filter(i=>by.has(i)).map(i=>by.get(i));
+ if(JSON.stringify(n.cals)!==JSON.stringify(S.cals)){const had=S.cals.length;S.cals=n.cals;$('cal').innerHTML=S.cals.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join('');let i=S.cals.findIndex(c=>c.path===calPath);if(i<0||(had&&n.cals.length>had)){i=had?n.cals.length-1:0;$('cal').value=i;useCal()}else $('cal').value=i}
+ if(!$('out').value&&S.cwd&&document.activeElement!==$('out'))$('out').value=S.cwd+(S.cwd.includes('\\')?'\\':'/')+'results';
+ list(n.items);
+ const it=S.items.find(i=>i.id===sel);if(it&&it.state==='done'&&!R)await show(sel,true);showRun();
+ const b=S.items.filter(i=>i.state==='busy').length;$('busy').textContent=b?`Indexing, ${b} to go`:''}
+async function loop(){for(;;){try{await refresh(S.v>0)}catch(e){$('busy').textContent=e.message;await new Promise(r=>setTimeout(r,1500))}if(S.run&&S.run.going)await new Promise(r=>setTimeout(r,250))}}
+function row(i){const t=i.state==='busy'?'Working…':i.state==='new'?'Not indexed yet':(NAME[i.status]||i.status)+(['ok','undecided','unconfirmed'].includes(i.status)?`, ${i.n} of ${i.npeaks} spots`:'');
+ return `<button data-id="${i.id}" aria-current="${i.id===sel}"><span class="n" title="${esc(i.name)}">${esc(i.name)}</span><span class="tag ${i.state==='done'?KIND[i.status]||'no':''}">${t}</span></button>`}
+function list(changed){const L=$('list');for(const[k,e]of rows)if(!by.has(k)){e.remove();rows.delete(k)}
+ const add=document.createDocumentFragment();for(const i of changed||[]){let e=rows.get(i.id);if(!e){e=document.createElement('li');rows.set(i.id,e);add.append(e)}e.innerHTML=row(i)}L.append(add);
+ for(const b of L.querySelectorAll('[aria-current=true]'))if(+b.dataset.id!==sel)b.setAttribute('aria-current','false');const c=rows.get(sel);if(c)c.firstChild.setAttribute('aria-current','true');
+ const d=S.items.filter(i=>i.state==='done');$('count').textContent=S.items.length?`${S.items.length} images, ${d.filter(i=>i.status==='ok').length} indexed`:'';$('go').disabled=$('clear').disabled=!S.items.length;$('go1').disabled=!sel;document.querySelectorAll('[data-save]').forEach(b=>b.disabled=!d.length)}
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.id)};
+$('list').onkeydown=e=>{const k={ArrowDown:1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();const i=S.items.findIndex(x=>x.id===sel)+k;if(S.items[i]){show(S.items[i].id);setTimeout(()=>{const b=document.querySelector('#list [aria-current=true]');if(b)b.focus()})}};
+function pic(id){let p=pics.get(id);if(!p){p=new Promise((ok,no)=>{const m=new Image;m.onload=()=>ok(m);m.onerror=()=>{pics.delete(id);no(Error('The image cannot be read'))};m.src=`/api/image?id=${id}&t=${encodeURIComponent(T)}`});pics.set(id,p);p.catch(()=>0);if(pics.size>60)pics.delete(pics.keys().next().value)}return p}
+const show=tryit(async(id,keep)=>{if(id!==sel||!keep){const other=id!==sel;sel=id;if(other){const was=img;img=null;pic(id).then(m=>{if(sel!==id)return;img=m;$('empty').hidden=true;if(!was||was.width!==m.width||was.height!==m.height)fit();draw();const n=S.items.findIndex(x=>x.id===id);if(S.items[n+1])pic(S.items[n+1].id)}).catch(e=>{if(sel===id)say(e.message)})}R=null;crys=0;hot=null;list()}
+ const d=await api('/api/result?id='+id);if(sel!==id)return;R=d.result;panel();draw()});
+// ---- adding files
+async function added(ids){await refresh();if(ids.length){show(ids[0]);if($('auto').checked)index(ids)}}
+const addPaths=tryit(async p=>{if(p.length)await added((await api('/api/add',{paths:p})).ids)});
+const upload=tryit(async fs=>{let all=[];fs=[...fs];for(let i=0;i<fs.length;i++){$('busy').textContent=`Reading ${i+1} of ${fs.length}`;try{const r=await api('/api/upload?name='+encodeURIComponent(fs[i].name),fs[i]);if(!all.length){await refresh();show(r.ids[0])}all.push(...r.ids);if($('auto').checked)index(r.ids)}catch(e){say(fs[i].name+': '+e.message)}}await refresh()});
+async function ask(kind,fallback){try{return (await api('/api/pick',{kind})).paths}catch(e){if(fallback)fallback();else say(e.message);return null}}
+$('files').onclick=async()=>{const p=await ask('files',()=>$('up').click());if(p)addPaths(p)};$('folder').onclick=async()=>{const p=await ask('folder');if(p&&p.length)addPaths([p])};
+$('up').onchange=e=>{upload(e.target.files);e.target.value=''};$('pform').onsubmit=e=>{e.preventDefault();if($('path').value.trim())addPaths([$('path').value]).then(()=>$('path').value='')};
+let dc=0;addEventListener('dragenter',e=>{e.preventDefault();dc++;document.body.classList.add('drop')});addEventListener('dragleave',()=>{if(--dc<=0){dc=0;document.body.classList.remove('drop')}});addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dc=0;document.body.classList.remove('drop');if(e.dataTransfer.files.length)upload(e.dataTransfer.files)});
+$('clear').onclick=tryit(async()=>{await api('/api/remove',{ids:S.items.map(i=>i.id)});sel=R=img=null;centers={};pics.clear();$('empty').hidden=false;$('res').innerHTML='<p class="soft">The result of the selected image appears here.</p>';draw();await refresh();list()});
+// ---- settings
+$('cell').innerHTML=['a (Å)','b (Å)','c (Å)','α (°)','β (°)','γ (°)'].map((n,i)=>`<label class="f" style="margin:0"><span>${n}</span><input type="number" step="any" id="c${i}"></label>`).join('');
+function useCal(){const c=S.cals[$('cal').value];if(!c)return;calPath=c.path;c.cell.forEach((v,i)=>$('c'+i).value=v);['scale','kv','precession','snr'].forEach(k=>$(k).value=c[k]);$('plain').checked=false;note()}
+function cur(){return S.cals[$('cal').value]}
+function note(){const c=cur();if(!c)return;const other=c.cell.some((v,i)=>Math.abs(+$('c'+i).value/v-1)>.002);$('calnote').textContent=other?'Different cell: there are no reference intensities, so only spot positions are used.':c.n_ref?`${c.n_ref} reference intensities. ${c.note}`:c.note;$('uses').textContent='Uses the cell and settings of the New frames tab: '+[0,1,2,3,4,5].map(i=>$('c'+i).value).join(', ')+`; ${$('scale').value} 1/Å per pixel; ${$('kv').value} kV; ${$('precession').value}° precession.`}
+$('cal').onchange=useCal;$('reset').onclick=useCal;$('set').oninput=note;$('addcal').onclick=async()=>{let p=await ask('cal',()=>{const t=prompt('Path of calibration.npz or of a result folder');if(t)load(t)});if(p&&p.length)load(p[0])};
+const load=tryit(async p=>{const r=await api('/api/cal',{path:p});calPath=null;await refresh();const i=S.cals.findIndex(c=>c.path===r.path);if(i>=0){$('cal').value=i;useCal()}});
+function settings(){return{cell:[0,1,2,3,4,5].map(i=>$('c'+i).value),scale:$('scale').value,kv:$('kv').value,precession:$('precession').value,snr:$('snr').value,plain:$('plain').checked}}
+const index=tryit(async ids=>{const c=cur();if(!c)throw Error('No calibration');const s=settings(),own=ids.filter(i=>centers[i]),rest=ids.filter(i=>!centers[i]);if(rest.length)await api('/api/index',{ids:rest,cal:c.path,settings:s,decoys:$('decoys').checked});for(const i of own)await api('/api/index',{ids:[i],cal:c.path,settings:{...s,center:centers[i]},decoys:$('decoys').checked});if(ids.includes(sel)){R=null;panel();draw()}await refresh()});
+$('go').onclick=()=>index(S.items.map(i=>i.id));$('go1').onclick=()=>sel&&index([sel]);
+document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const a=document.createElement('a');a.href=`/api/table?what=${b.dataset.save}&ids=${S.items.filter(i=>i.state==='done').map(i=>i.id)}&t=${encodeURIComponent(T)}`;a.download='';document.body.append(a);a.click();a.remove()});
+// ---- result panel
+function why(c){if(!c)return{no_fit:'There are spots, but no orientation of this cell explains them. Another phase, several crystals, or a wrong pixel size or beam centre are the usual reasons.',no_spots:'No diffraction spots stand out from the background.',amorphous:'Only the diffuse rings of the support film are visible.',too_few:'Fewer than 8 spots do not fix an orientation.',error:R.error||''}[R.status];
+ if(c.state==='ok')return c.rescued?'The positions alone are not enough, but the intensities agree with the reference.':(R.amb?(R.has_ref?'Spot positions and intensities support these indices.':'Spot positions support these indices.'):'Spot positions support these indices.');
+ if(R.warning)return 'An orientation fits, but the calibration does not belong to images of this size.';
+ if(c.state==='undecided')return 'The orientation fits, but exchanging a and c would fit about as well. '+(R.has_ref?'':'A calibration with reference intensities can decide this.');
+ return R.has_ref?'An orientation fits the spots, but the intensities do not back it. Use with care.':'The fit is no better than an invented cell often reaches. Use with care.'}
+function panel(){const p=$('res');if(!R){const it=S.items.find(i=>i.id===sel);p.innerHTML=`<p class="soft">${it&&it.state==='busy'?'Working…':'Not indexed yet. Press Index all or Index this one.'}</p>`;return}
+ const c=R.crystals[crys];let d=R.decoy,h=`<div class="verdict ${KIND[c?c.state:R.status]||''}"><b>${NAME[c?c.state:R.status]}</b>${esc(why(c))}</div>`;if(R.warning)h+=`<div class="verdict mid">${esc(R.warning)}</div>`;
+ if(c&&d&&d.best<=c.logp+2)h+=`<div class="verdict mid">An invented cell fits this image as well as the real one. Do not rely on this result alone.</div>`;
+ if(R.crystals.length>1)h+='<div class="tabs">'+R.crystals.map((x,i)=>`<button data-c="${i}" aria-pressed="${i===crys}">Crystal ${i+1}</button>`).join('')+'</div>';
+ if(c){const un=Math.abs(c.n/c.npeaks*100).toFixed(0);h+=`<dl><dt>Spots indexed</dt><dd>${c.n} of ${c.npeaks} (${un} %)</dd>${c.clear?`<dt>Clear spots indexed</dt><dd>${c.clear[0]} of ${c.clear[1]}</dd>`:''}<dt>Found by</dt><dd>${{cnn:'neural network',template:'template matching',counts:'electron counts'}[R.finder]||''}</dd><dt>Distance from prediction</dt><dd>${c.rms.toFixed(2)} px</dd><dt>Chance of a random match</dt><dd>10<sup>${c.logp.toFixed(0)}</sup></dd>`;
+  if(d)h+=`<dt>Best of ${d.n} invented cells</dt><dd>10<sup>${d.best.toFixed(0)}</sup></dd>`;
+  if(R.amb)h+=`<dt>a/c evidence (3 or more is clear)</dt><dd>${c.llr>=99?'99+':c.llr.toFixed(1)}</dd>`;
+  if(R.has_ref)h+=`<dt>Agreement with reference</dt><dd>${c.cc.toFixed(2)} (${c.z.toFixed(1)} σ)</dd>${c.z_null!=null?`<dt>Same with shuffled indices</dt><dd>${c.z_null.toFixed(1)} σ</dd>`:''}`;
+  h+=`<dt>Nearest zone axis</dt><dd>[${c.zone.join(' ')}], ${c.zone_angle.toFixed(1)}° away</dd></dl><h3>Reflections</h3><div class="tabs"><button data-t="h" aria-pressed="${tab==='h'}">Indexed spots</button><button data-t="p" aria-pressed="${tab==='p'}">Intensities</button></div>`;
+  h+=tab==='h'?'<table><thead><tr><th>h</th><th>k</th><th>l</th><th>x</th><th>y</th><th>off by (px)</th></tr></thead><tbody>'+c.h.map((q,i)=>`<tr data-i="${i}"><td>${q.join('</td><td>')}</td><td>${c.xy[i][0].toFixed(0)}</td><td>${c.xy[i][1].toFixed(0)}</td><td>${Math.hypot(c.xy[i][0]-c.calc[i][0],c.xy[i][1]-c.calc[i][1]).toFixed(1)}</td></tr>`).join('')
+   :'<table><thead><tr><th>h</th><th>k</th><th>l</th><th>d (Å)</th><th>I</th><th>I/σ</th></tr></thead><tbody>'+c.pred.snr.map((v,i)=>i).sort((a,b)=>c.pred.snr[b]-c.pred.snr[a]).slice(0,200).map(i=>`<tr data-i="${i}"><td>${c.pred.h[i].join('</td><td>')}</td><td>${c.pred.d[i].toFixed(2)}</td><td>${c.pred.I[i].toFixed(0)}</td><td>${c.pred.snr[i].toFixed(1)}</td></tr>`).join('');h+='</tbody></table>'}
+ else h+=`<dl><dt>Spots found, noise left out</dt><dd>${R.grade?R.grade.filter(g=>g>0).length:R.peaks.length}</dd>${R.clear!=null?`<dt>Clear spots near the beam</dt><dd>${R.clear}</dd>`:''}${d?`<dt>Chance of a random match</dt><dd>10<sup>${d.true.toFixed(0)}</sup></dd><dt>Best of ${d.n} invented cells</dt><dd>10<sup>${d.best.toFixed(0)}</sup></dd>`:''}</dl>`;
+ p.innerHTML=h}
+$('res').onclick=e=>{const b=e.target.closest('button'),t=e.target.closest('tr[data-i]');if(b&&b.dataset.c){crys=+b.dataset.c;hot=null;panel();draw()}else if(b&&b.dataset.t){tab=b.dataset.t;hot=null;panel();draw()}else if(t){const c=R.crystals[crys],i=+t.dataset.i;hot=tab==='h'?{xy:c.xy[i],h:c.h[i]}:{xy:c.pred.xy[i],h:c.pred.h[i]};document.querySelectorAll('#res tr.on').forEach(x=>x.classList.remove('on'));t.classList.add('on');draw()}};
+// ---- canvas
+const cv=$('cv'),g=cv.getContext('2d');
+function fit(){if(!img)return;const b=cv.getBoundingClientRect();view.s=Math.min(b.width/img.width,b.height/img.height)*.97;view.x=(b.width-img.width*view.s)/2;view.y=(b.height-img.height*view.s)/2}
+const px=p=>[(p[0]+.5)*view.s+view.x,(p[1]+.5)*view.s+view.y];
+function draw(){const b=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(cv.width!==Math.round(b.width*d)||cv.height!==Math.round(b.height*d)){cv.width=Math.round(b.width*d);cv.height=Math.round(b.height*d)}
+ g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,b.width,b.height);if(!img)return;g.imageSmoothingEnabled=view.s<1.5;g.filter=`contrast(${$('con').value}%)`;g.drawImage(img,view.x,view.y,img.width*view.s,img.height*view.s);g.filter='none';
+ const r=Math.max(5,4.2*view.s);const mark=(p,c,w,q,sq)=>{const[a,e]=px(p);g.strokeStyle=c;g.lineWidth=w;g.beginPath();sq?g.rect(a-q,e-q,2*q,2*q):g.arc(a,e,q,0,7);g.stroke()};
+ if(R){if($('sFound').checked)R.peaks.forEach((p,i)=>{if(!R.grade||R.grade[i]>=+$('nz').value)mark(p,'#6b7883',1,r+2,1)});
+  R.crystals.forEach((c,j)=>{if(j!==crys&&!$('sIdx').checked)return;if(j===crys&&$('sPred').checked)c.pred.xy.forEach(p=>mark(p,'#1b5e9e',1,r*.65));if($('sIdx').checked)c.xy.forEach(p=>mark(p,j===crys?'#d2480f':'#7a3fa8',1.8,r));
+   if(j===crys&&$('sHkl').checked){g.font='12px "Segoe UI",system-ui,sans-serif';g.lineWidth=3;g.strokeStyle='#fff';g.fillStyle='#17212b';c.xy.forEach((p,i)=>{const[a,e]=px(p),t=c.h[i].join(' ');g.strokeText(t,a+r+2,e-r);g.fillText(t,a+r+2,e-r)})}})
+  if(hot){mark(hot.xy,'#17212b',3,r+5)}}
+ const ce=centers[sel]||(R&&R.center);if(ce){const[a,e]=px(ce);g.strokeStyle='#14734a';g.lineWidth=2;g.beginPath();g.moveTo(a-9,e);g.lineTo(a+9,e);g.moveTo(a,e-9);g.lineTo(a,e+9);g.stroke()}}
+new ResizeObserver(()=>{fit();draw()}).observe($('stage'));['sFound','nz','sIdx','sPred','sHkl','con'].forEach(i=>$(i).oninput=draw);$('fit').onclick=()=>{fit();draw()};
+$('beam').onclick=()=>{picking=!picking;$('beam').setAttribute('aria-pressed',picking);$('beam').textContent=picking?'Click the beam…':'Set beam centre';cv.classList.toggle('pick',picking)};
+cv.onwheel=e=>{e.preventDefault();const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,k=Math.exp(-e.deltaY*.0015),s=Math.min(Math.max(view.s*k,.1),40);view.x=x-(x-view.x)*s/view.s;view.y=y-(y-view.y)*s/view.s;view.s=s;draw()};
+let drag=null;cv.onpointerdown=e=>{drag=[e.clientX,e.clientY,view.x,view.y,0];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{const b=cv.getBoundingClientRect();if(drag){if(Math.hypot(e.clientX-drag[0],e.clientY-drag[1])>3)drag[4]=1;if(drag[4]){view.x=drag[2]+e.clientX-drag[0];view.y=drag[3]+e.clientY-drag[1];draw()}return}
+ const c=R&&R.crystals[crys],t=$('tip');t.hidden=true;if(!c||!img)return;const x=(e.clientX-b.left-view.x)/view.s-.5,y=(e.clientY-b.top-view.y)/view.s-.5;let m=[6,null];[[c.xy,c.h,0],...($('sPred').checked?[[c.pred.xy,c.pred.h,1]]:[])].forEach(([P,H,k])=>P.forEach((p,i)=>{const q=Math.hypot(p[0]-x,p[1]-y);if(q<m[0])m=[q,H[i],k,i]}));
+ if(m[1]){t.textContent=m[1].join(' ')+(m[2]?`\nd ${c.pred.d[m[3]].toFixed(2)} Å, I/σ ${c.pred.snr[m[3]]}`:'');t.style.left=Math.min(e.clientX-b.left+14,b.width-130)+'px';t.style.top=(e.clientY-b.top+12)+'px';t.hidden=false}};
+cv.onpointerup=e=>{if(picking&&drag&&!drag[4]&&img){const b=cv.getBoundingClientRect(),x=(e.clientX-b.left-view.x)/view.s-.5,y=(e.clientY-b.top-view.y)/view.s-.5;if(x>0&&y>0&&x<img.width&&y<img.height){centers[sel]=[x,y];$('beam').onclick();index([sel])}}drag=null};cv.onpointerleave=()=>$('tip').hidden=true;
+// ---- whole data set
+function go(n){$('one').hidden=n!==1;$('all').hidden=n!==2;$('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2);note();if(n===1){fit();draw()}}$('t1').onclick=()=>go(1);$('t2').onclick=()=>go(2);
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=async()=>{const p=await ask('folder');if(p&&p.length)$(b.dataset.pick).value=p});
+$('run').onclick=tryit(async()=>{await api('/api/run',{...settings(),raw:$('raw').value,out:$('out').value,copy:$('copy').checked,geometry:$('geom').checked});runShown='';await refresh()});$('stop').onclick=tryit(async()=>{await api('/api/stop',{});await refresh()});
+function showRun(){const r=S.run;if(!r)return;$('run').disabled=r.going;$('stop').disabled=!r.going;const m=Math.floor(r.seconds/60),s=r.seconds%60;$('rstate').textContent=(r.going?'Running, ':r.stopped?'Stopped after ':r.ok?'Finished in ':'Failed after ')+`${m} min ${s} s`;
+ const l=$('log'),end=l.scrollTop+l.clientHeight>l.scrollHeight-30;l.hidden=!r.log.length;const t=r.log.join('\n');if(l.textContent!==t){l.textContent=t;if(end)l.scrollTop=l.scrollHeight}
+ const k=r.out+r.seconds;if(r.going){$('rsum').hidden=$('pics').hidden=true;return}if(!r.summary||runShown===k)return;runShown=k;const q=r.summary,f=q.frame_classes||{};
+ $('rsum').hidden=false;$('rsum').innerHTML=`<h2>${q.ready?'All checks passed':'Not ready: at least one check failed'}</h2><dl style="max-width:430px"><dt>Frames</dt><dd>${q.frames}</dd>${f.good_diffraction!=null?`<dt>Good / amorphous / background</dt><dd>${f.good_diffraction} / ${f.amorphous} / ${f.background}</dd>`:''}<dt>Frames indexed</dt><dd>${q.frames_indexed}</dd><dt>of these rescued by intensities</dt><dd>${q.rescued||0}</dd><dt>Crystals merged</dt><dd>${q.used}</dd><dt>Unique reflections</dt><dd>${q.unique_reflections}</dd></dl><ul class="checks">${(q.checks||[]).map(c=>`<li><span class="${c.passed?'p':'x'}">${c.passed?'Pass':'Fail'}</span><span>${esc(c.test)}</span><small>${esc(c.detail)}</small></li>`).join('')}</ul><p class="small soft">Reflection list: ${esc(r.out)}, file merged.hkl</p><h3>Check against a known structure</h3><p class="small soft" style="margin:0 0 6px">Compares the finished list with a CIF. It changes nothing.</p><form id="cform" class="row"><input type="text" id="cif" aria-label="Path of the CIF" placeholder="Path of the CIF" style="flex:1"><button type="button" id="cifp">Browse</button><button>Check</button></form><p id="cres" aria-live="polite"></p>`;
+ $('cifp').onclick=async()=>{const p=await ask('cif');if(p&&p.length)$('cif').value=p[0]};$('cform').onsubmit=e=>{e.preventDefault();check()};
+ $('pics').hidden=!r.pictures.length;$('pics').innerHTML='<h2>Pictures</h2>'+r.pictures.map(n=>`<img loading="lazy" alt="${esc(n)}" src="/api/picture?name=${encodeURIComponent(n)}&t=${encodeURIComponent(T)}">`).join('')}
+const check=tryit(async()=>{const r=await api('/api/check',{cif:$('cif').value}),a=r['as submitted'],b=r.exchanged;$('cres').textContent=`Correlation with the CIF: ${a.toFixed(3)} as named, ${b.toFixed(3)} with a and c exchanged. `+(Math.max(a,b)<.7||Math.abs(a-b)<.1?'Neither is convincing: do not rely on this list yet.':a>b?'The names are right: use merged.hkl.':'The names are exchanged: use merged_ac_exchanged.hkl.')});
+$('out').value='';list();loop();
+</script></body></html>
